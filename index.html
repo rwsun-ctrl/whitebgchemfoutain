@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: white !important;
+}
+
+canvas {
+  display: block;
+  background: white !important;
+}
+</style>
+</head>
+
+<body>
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const groundY = canvas.height * 0.82;
+
+const imageLinks = [
+  "https://i.postimg.cc/MKpM1QFf/Acetone-removebg-preview.png",
+  "https://i.postimg.cc/76ZTHJ7Q/Acetic-acid-removebg-preview.png",
+  "https://i.postimg.cc/PrJJCkCw/Aniline-removebg-preview.png",
+  "https://i.postimg.cc/TPVYzdsG/Aspirin-removebg-preview.png",
+  "https://i.postimg.cc/44LNkFW4/Citric-acid-removebg-preview.png",
+  "https://i.postimg.cc/W4vswR18/Phenol-removebg-preview.png",
+  "https://i.postimg.cc/yxkK8sLc/Vanillin-removebg-preview.png",
+  "https://i.postimg.cc/HxLD6TDP/Water-removebg-preview.png",
+  ""
+];
+
+const images = imageLinks.map(link => {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src = link;
+  return img;
+});
+
+let particles = [];
+
+function spawnParticle() {
+  particles.push({
+    x: canvas.width / 2,
+    y: groundY,
+    z: Math.random() * 500,
+    vx: (Math.random() - 0.5) * 6,
+    vy: -Math.random() * 16 - 12,
+    vz: (Math.random() - 0.5) * 6,
+    img: images[Math.floor(Math.random() * images.length)],
+    size: Math.random() * 80 + 80,
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.1
+  });
+}
+
+function animate() {
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#eeeeee";
+  ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    let p = particles[i];
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.z += p.vz;
+    p.vy += 0.45;
+
+    let scale = 1 / (1 + p.z * 0.002);
+    let size = p.size * scale;
+
+    p.angle += p.spin;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.drawImage(p.img, -size / 2, -size / 2, size, size);
+    ctx.restore();
+
+    if (p.y >= groundY) {
+      particles.splice(i, 1);
+    }
+  }
+
+  if (particles.length < 14) {
+    spawnParticle();
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
